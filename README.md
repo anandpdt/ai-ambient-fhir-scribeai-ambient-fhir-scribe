@@ -1,37 +1,34 @@
 # AI Ambient FHIR Scribe
 
-A mobile-first clinical documentation prototype for turning recorded consultations into editable clinical notes and HL7 FHIR R4 resources. The project includes a React/Vite frontend, a FastAPI backend, Supabase-based authentication/data workflows, and an Android wrapper built with Capacitor.
+A mobile-first clinical documentation prototype for turning recorded consultations into editable notes and HL7 FHIR R4 resources. Includes a React/Vite frontend, FastAPI backend, Supabase workflows, and Capacitor Android wrapper.
 
-> **Clinical safety:** This is a software prototype, not a medical device or a substitute for clinician judgment. Transcription, coding, medication details, and generated FHIR resources can be incorrect. A qualified clinician must review and approve all content before clinical use. Do not use real patient information in development or demonstration environments unless the environment has been reviewed and approved for that data.
+> Clinical safety: this prototype is not a medical device or a substitute for clinician judgment. Transcription, coding, medication details, and generated resources can be wrong. A qualified clinician must review outputs before clinical use. Use synthetic data for development.
 
 ## Highlights
 
 - Hindi, English, and Hinglish consultation transcription through the configured Gemini service.
-- Structured, editable note sections and FHIR R4 bundle generation/validation.
-- Doctor, patient, and administrator interface flows backed by Supabase.
-- Medicine lookup using the included compressed dataset.
-- PDF report generation, PWA assets, and Capacitor Android project.
+- Editable clinical notes and FHIR R4 bundle generation/validation.
+- Doctor, patient, and administrator interface flows using Supabase.
+- Medicine lookup dataset and PDF report generation.
+- PWA assets and Capacitor Android project.
 
-## Repository layout
+## Layout
 
 ```text
-backend/
-  main.py                 FastAPI application and routes
-  services/               Transcription, FHIR mapping/validation, auth, medicine lookup
-  data/                   Compressed medicine lookup data
-frontend/
-  src/                    React application, screens, contexts, and UI
-  android/                Capacitor Android project
-  .env.example            Local configuration template
+backend/                       FastAPI application and services
+backend/data/                  Compressed medicine lookup data
+frontend/src/                  React application
+frontend/android/              Capacitor Android project
+frontend/.env.example          Client configuration template
 ```
 
-## Prerequisites
+## Requirements
 
-- Python 3.10 or later.
-- Node.js 18 or later and npm.
-- A Supabase project for authentication and persisted application data.
-- A Gemini API key for AI transcription/extraction features.
-- Android Studio and a supported JDK only if building the Android wrapper.
+- Python 3.10+
+- Node.js 18+ and npm
+- Supabase project
+- Gemini API key
+- Android Studio and supported JDK to build Android
 
 ## Local development
 
@@ -40,63 +37,38 @@ frontend/
 ```bash
 cd backend
 python -m venv .venv
-# Windows: .venv\Scripts\activate
-# macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-Create `backend/.env` locally (never commit it) with the server-side settings:
-
-```dotenv
-GEMINI_API_KEY=your-gemini-api-key
-SUPABASE_URL=https://your-project.supabase.co
-SUPABASE_JWT_SECRET=your-server-side-jwt-secret
-ALLOWED_ORIGINS=http://localhost:5173
-```
-
-Start the API:
+Create a local `backend/.env` (never commit it) with `GEMINI_API_KEY`, `SUPABASE_URL`, `SUPABASE_JWT_SECRET`, and `ALLOWED_ORIGINS`. Then start:
 
 ```bash
 uvicorn main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-The health endpoint is `http://localhost:8000/health`; OpenAPI docs are at `http://localhost:8000/docs`.
+Health check: `http://localhost:8000/health`; API docs: `/docs`.
 
 ### Frontend
-
-In a second terminal:
 
 ```bash
 cd frontend
 npm install
 ```
 
-Copy `.env.example` to `.env.local`, then configure the local API and Supabase project values. Start the Vite development server:
+Copy `.env.example` to `.env.local`, set API and Supabase client values, then run `npm run dev`. Never put service-role keys or server secrets in `VITE_*` variables: Vite bundles these values into browser assets. Use only the public Supabase anon key on the client.
 
-```bash
-npm run dev
-```
+### Android
 
-Do not place service-role keys, JWT secrets, or other server credentials in `VITE_*` variables; Vite embeds those values into browser assets. Only use the Supabase anon key intended for client use.
+After installing frontend dependencies, build the web app and use the Capacitor/Android Studio workflow to sync and build `frontend/android/`. Review app IDs, signing, API URL, and permissions before creating a release. No compiled APK is included.
 
-### Android wrapper
+## Deployment
 
-The repository contains the Capacitor Android project in `frontend/android/`. First install frontend dependencies and build the web app, then use the project’s Capacitor configuration and Android Studio/Gradle workflow to sync and build. Review application IDs, signing configuration, API URL, and permissions before producing a release build. No compiled APK is included in this source repository.
+The repository includes Render backend and Vercel frontend configuration. Set secrets in hosting dashboards, restrict CORS to production origins, and configure the frontend API URL and Supabase redirects. The configuration is a starting point, not proof that a deployment is currently available or secure.
 
-## Deployment overview
+## Privacy and security
 
-The project includes a Render service definition for the backend and Vercel configuration for the frontend. Configure secrets in the corresponding hosting dashboards, use a narrow production CORS origin allowlist, and set the frontend API URL to the deployed backend. Review the Supabase redirect URLs and database policies for your deployment.
+Consultation audio, transcripts, and notes can contain sensitive health data. Use synthetic data for demos. Before handling patient information, review consent, access controls, retention, encryption, audit logs, Supabase RLS policies, JWT verification, CORS, and hosting logs. Do not commit environment files, keys, signing material, patient records, or audio.
 
-Deployment configuration is a starting point, not proof that a hosted instance is currently available or secure. Review and test your own environment before use.
+## License
 
-## Privacy and security considerations
-
-- Consultation audio, transcripts, and clinical notes can contain highly sensitive health information.
-- Use synthetic data for local development and demos.
-- Establish appropriate consent, retention, access control, encryption, audit logging, and incident-response practices before handling patient data.
-- Review Supabase Row Level Security policies, JWT verification, CORS, and hosting logs for your environment.
-- Never commit `.env` files, API keys, signing keys, patient records, or captured consultation audio.
-
-## License and third-party services
-
-Review the repository’s license and the terms for Gemini, Supabase, the medicine dataset, and all coding systems/data sources before deployment or redistribution. FHIR is a data exchange standard; FHIR conformance alone does not establish clinical correctness or regulatory compliance.
+Review the project license and applicable terms for Gemini, Supabase, datasets, and coding systems before deployment or redistribution. FHIR conformance alone does not establish clinical correctness or regulatory compliance.
